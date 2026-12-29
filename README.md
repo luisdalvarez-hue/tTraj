@@ -20,6 +20,7 @@ along pseudotime using Gaussian kernel smoothing.
 
 ## Installation
 install.packages("devtools")
+
 devtools::install_github("luisdalvarez-hue/tTraj")
 
 ## Getting Started
