@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Single-cell trajectories with tTraj</title>
+
+<script src="site_libs/header-attrs-2.31/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+
+
+
+
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html"><strong>tTraj</strong> <span style="background:#777; color:white; padding:3px 7px; border-radius:4px; font-weight:bold;">1.0.0</span></a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="Workflow.html">Workflow</a>
+</li>
+<li>
+  <a href="Cell_annotation.html">Cell types</a>
+</li>
+<li>
+  <a href="Fibroblasts.html">Fibroblasts</a>
+</li>
+<li>
+  <a href="Trajectory.html">Trajectory</a>
+</li>
+<li>
+  <a href="about.html">About</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Single-cell trajectories with tTraj</h1>
+
+</div>
+
+
+<div class="chapter" data-page="article"
+data-title="Single-cell trajectories with tTraj">
+<div class="topic" data-anchor="intro" data-title="Introduction">
+<p><strong>tTraj</strong> is an R package for exploring single-cell
+trajectories. In this guide, you’ll follow cells from a shared starting
+point into distinct branches and use pseudotime to order cells along one
+path.</p>
+<div class="plot-slot">
+
+</div>
+</div>
+<div class="topic" data-anchor="installation" data-title="Installation">
+<p>Open the tTraj source folder in RStudio. From the directory
+containing the package’s <code>DESCRIPTION</code> file, run the
+following commands.</p>
+<pre class="r"><code>install.packages(&quot;remotes&quot;)
+remotes::install_local(&quot;.&quot;)
+library(tTraj)</code></pre>
+<p>If you already have tTraj installed, run just
+<code>library(tTraj)</code>.</p>
+</div>
+<div class="topic" data-anchor="data" data-title="Load example data">
+<p>Save the <a href="tTraj-cells.csv">example CSV</a> in your working
+directory. It contains 8,800 simulated cells, two embedding coordinates,
+a branch label and a pseudotime value between 0 and 1.</p>
+<pre class="r"><code>cells &lt;- read.csv(&quot;tTraj-cells.csv&quot;)
+stopifnot(!anyDuplicated(cells$cell_id))
+head(cells)</code></pre>
+</div>
+<div class="topic" data-anchor="isolation"
+data-title="Isolate a trajectory">
+<p>For this example, branch labels are already known. Keep the shared
+root and Branch A, then sort the cells by pseudotime. The example uses
+base R so you can inspect the selection directly.</p>
+<pre class="r"><code>path &lt;- subset(cells, branch %in% c(&quot;Root&quot;, &quot;Branch A&quot;))
+path &lt;- path[order(path$pseudotime), ]
+range(path$pseudotime)</code></pre>
+<p>For the package’s trajectory isolation function, see the <a
+href="#reference">function reference</a>.</p>
+</div>
+<div class="topic" data-anchor="pseudotime"
+data-title="Visualize pseudotime">
+<p>Map each cell’s pseudotime to a color. Purple marks the beginning of
+the path and yellow marks its endpoint. Pseudotime describes relative
+order along a trajectory and has no units of elapsed time.</p>
+<pre class="r"><code>palette &lt;- hcl.colors(101, &quot;Viridis&quot;)
+colors &lt;- palette[1 + round(100 * path$pseudotime)]
+plot(path$x, path$y, col = colors, pch = 16, cex = 0.5,
+     xlab = &quot;Component 1&quot;, ylab = &quot;Component 2&quot;)</code></pre>
+<p>Change <code>"Branch A"</code> to <code>"Branch B"</code> in the
+selection and run both blocks again to compare the two paths.</p>
+</div>
+<div class="topic" data-anchor="session"
+data-title="Session information">
+<p>Record your R version and loaded package versions alongside your
+results.</p>
+<pre class="r"><code>sessionInfo()</code></pre>
+</div>
+</div>
+<div class="chapter" data-page="start"
+data-title="Get started with tTraj">
+<div class="topic" data-anchor="start" data-title="Install the package">
+<p>Open a local copy of the tTraj R package in RStudio. Confirm that the
+working directory contains <code>DESCRIPTION</code> and the
+<code>R</code> folder before installing.</p>
+<pre class="r"><code>install.packages(&quot;remotes&quot;)
+remotes::install_local(&quot;.&quot;)
+library(tTraj)</code></pre>
+</div>
+<div class="topic" data-anchor="check"
+data-title="Check your installation">
+<p>Print the installed version and list the functions available in your
+build.</p>
+<pre class="r"><code>packageVersion(&quot;tTraj&quot;)
+getNamespaceExports(&quot;tTraj&quot;)</code></pre>
+</div>
+<div class="topic" data-anchor="example" data-title="Run the example">
+<p>Download the <a href="tTraj-example.R">R script</a> and <a
+href="tTraj-cells.csv">simulated cells</a> into the same directory. Set
+it as your R working directory and run the script to draw a single
+path.</p>
+<pre class="r"><code>source(&quot;tTraj-example.R&quot;)</code></pre>
+<p>Read <a href="#intro">Single-cell trajectories with tTraj</a> for the
+complete walkthrough.</p>
+</div>
+</div>
+<div class="chapter" data-page="reference"
+data-title="Function reference">
+<div class="topic" data-anchor="reference" data-title="trajIsolation()">
+<p>Use <code>trajIsolation()</code> for trajectory isolation. Check the
+signature in your installed version before preparing the inputs.</p>
+<pre class="r"><code>args(tTraj::trajIsolation)
+help(&quot;trajIsolation&quot;, package = &quot;tTraj&quot;)</code></pre>
+</div>
+<div class="topic" data-anchor="identifiers"
+data-title="Cell identifiers">
+<p>For a table of selected cells, check the exact column name and
+confirm that each identifier occurs once. See <a
+href="#alignment">Matching cells by barcode</a> before joining a
+selection to an expression matrix.</p>
+</div>
+<div class="topic" data-anchor="exports" data-title="Package index">
+<p>Open the full local reference for the installed build of tTraj in the
+R help viewer.</p>
+<pre class="r"><code>help(package = &quot;tTraj&quot;)</code></pre>
+</div>
+</div>
+<div class="chapter" data-page="alignment"
+data-title="Matching cells by barcode">
+<div class="topic" data-anchor="alignment"
+data-title="Read the cell table">
+<p>Cell order can change when you filter or sort a table. Match the
+identifiers explicitly before adding pseudotime to your expression
+data.</p>
+<pre class="r"><code>cells &lt;- read.csv(&quot;tTraj-cells.csv&quot;)
+stopifnot(!anyDuplicated(cells$cell_id))
+head(cells)</code></pre>
+</div>
+<div class="topic" data-anchor="match" data-title="Match identifiers">
+<p>Here the first 100 cell IDs are reversed to simulate a different
+column order. For your own data, replace <code>ids</code> with the cell
+names of your expression matrix.</p>
+<pre class="r"><code>ids &lt;- rev(head(cells$cell_id, 100))
+idx &lt;- match(ids, cells$cell_id)
+stopifnot(!anyNA(idx), !anyDuplicated(ids))</code></pre>
+</div>
+<div class="topic" data-anchor="verify" data-title="Verify the order">
+<p>Reorder the metadata and check that the IDs match exactly. If either
+check fails, inspect missing IDs or duplicate barcodes before
+proceeding.</p>
+<pre class="r"><code>metadata &lt;- cells[idx, ]
+stopifnot(identical(ids, metadata$cell_id))
+head(metadata)</code></pre>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

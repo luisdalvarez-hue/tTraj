@@ -1,0 +1,225 @@
+---
+title: "Single-cell trajectories with tTraj"
+workflowr:
+  suppress_report: true
+output:
+  workflowr::wflow_html:
+    highlight: null
+    toc: false
+    code_folding: none
+---
+
+::::: {.chapter data-page="article" data-title="Single-cell trajectories with tTraj"}
+
+::: {.topic data-anchor="intro" data-title="Introduction"}
+
+**tTraj** is an R package for exploring single-cell trajectories. In this guide, you’ll follow cells from a shared starting point into distinct branches and use pseudotime to order cells along one path.
+
+
+
+<div class="plot-slot"></div>
+
+:::
+
+::: {.topic data-anchor="installation" data-title="Installation"}
+
+Open the tTraj source folder in RStudio. From the directory containing the package’s `DESCRIPTION` file, run the following commands.
+
+
+
+~~~r
+install.packages("remotes")
+remotes::install_local(".")
+library(tTraj)
+~~~
+
+If you already have tTraj installed, run just `library(tTraj)`.
+
+:::
+
+::: {.topic data-anchor="data" data-title="Load example data"}
+
+Save the [example CSV](tTraj-cells.csv) in your working directory. It contains 8,800 simulated cells, two embedding coordinates, a branch label and a pseudotime value between 0 and 1.
+
+
+
+~~~r
+cells <- read.csv("tTraj-cells.csv")
+stopifnot(!anyDuplicated(cells$cell_id))
+head(cells)
+~~~
+
+:::
+
+::: {.topic data-anchor="isolation" data-title="Isolate a trajectory"}
+
+For this example, branch labels are already known. Keep the shared root and Branch A, then sort the cells by pseudotime. The example uses base R so you can inspect the selection directly.
+
+
+
+~~~r
+path <- subset(cells, branch %in% c("Root", "Branch A"))
+path <- path[order(path$pseudotime), ]
+range(path$pseudotime)
+~~~
+
+For the package’s trajectory isolation function, see the [function reference](#reference).
+
+:::
+
+::: {.topic data-anchor="pseudotime" data-title="Visualize pseudotime"}
+
+Map each cell’s pseudotime to a color. Purple marks the beginning of the path and yellow marks its endpoint. Pseudotime describes relative order along a trajectory and has no units of elapsed time.
+
+
+
+~~~r
+palette <- hcl.colors(101, "Viridis")
+colors <- palette[1 + round(100 * path$pseudotime)]
+plot(path$x, path$y, col = colors, pch = 16, cex = 0.5,
+     xlab = "Component 1", ylab = "Component 2")
+~~~
+
+Change `"Branch A"` to `"Branch B"` in the selection and run both blocks again to compare the two paths.
+
+:::
+
+::: {.topic data-anchor="session" data-title="Session information"}
+
+Record your R version and loaded package versions alongside your results.
+
+
+
+~~~r
+sessionInfo()
+~~~
+
+:::
+
+:::::
+
+::::: {.chapter data-page="start" data-title="Get started with tTraj"}
+
+::: {.topic data-anchor="start" data-title="Install the package"}
+
+Open a local copy of the tTraj R package in RStudio. Confirm that the working directory contains `DESCRIPTION` and the `R` folder before installing.
+
+
+
+~~~r
+install.packages("remotes")
+remotes::install_local(".")
+library(tTraj)
+~~~
+
+:::
+
+::: {.topic data-anchor="check" data-title="Check your installation"}
+
+Print the installed version and list the functions available in your build.
+
+
+
+~~~r
+packageVersion("tTraj")
+getNamespaceExports("tTraj")
+~~~
+
+:::
+
+::: {.topic data-anchor="example" data-title="Run the example"}
+
+Download the [R script](tTraj-example.R) and [simulated cells](tTraj-cells.csv) into the same directory. Set it as your R working directory and run the script to draw a single path.
+
+
+
+~~~r
+source("tTraj-example.R")
+~~~
+
+Read [Single-cell trajectories with tTraj](#intro) for the complete walkthrough.
+
+:::
+
+:::::
+
+::::: {.chapter data-page="reference" data-title="Function reference"}
+
+::: {.topic data-anchor="reference" data-title="trajIsolation()"}
+
+Use `trajIsolation()` for trajectory isolation. Check the signature in your installed version before preparing the inputs.
+
+
+
+~~~r
+args(tTraj::trajIsolation)
+help("trajIsolation", package = "tTraj")
+~~~
+
+:::
+
+::: {.topic data-anchor="identifiers" data-title="Cell identifiers"}
+
+For a table of selected cells, check the exact column name and confirm that each identifier occurs once. See [Matching cells by barcode](#alignment) before joining a selection to an expression matrix.
+
+:::
+
+::: {.topic data-anchor="exports" data-title="Package index"}
+
+Open the full local reference for the installed build of tTraj in the R help viewer.
+
+
+
+~~~r
+help(package = "tTraj")
+~~~
+
+:::
+
+:::::
+
+::::: {.chapter data-page="alignment" data-title="Matching cells by barcode"}
+
+::: {.topic data-anchor="alignment" data-title="Read the cell table"}
+
+Cell order can change when you filter or sort a table. Match the identifiers explicitly before adding pseudotime to your expression data.
+
+
+
+~~~r
+cells <- read.csv("tTraj-cells.csv")
+stopifnot(!anyDuplicated(cells$cell_id))
+head(cells)
+~~~
+
+:::
+
+::: {.topic data-anchor="match" data-title="Match identifiers"}
+
+Here the first 100 cell IDs are reversed to simulate a different column order. For your own data, replace `ids` with the cell names of your expression matrix.
+
+
+
+~~~r
+ids <- rev(head(cells$cell_id, 100))
+idx <- match(ids, cells$cell_id)
+stopifnot(!anyNA(idx), !anyDuplicated(ids))
+~~~
+
+:::
+
+::: {.topic data-anchor="verify" data-title="Verify the order"}
+
+Reorder the metadata and check that the IDs match exactly. If either check fails, inspect missing IDs or duplicate barcodes before proceeding.
+
+
+
+~~~r
+metadata <- cells[idx, ]
+stopifnot(identical(ids, metadata$cell_id))
+head(metadata)
+~~~
+
+:::
+
+:::::

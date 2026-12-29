@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore single-cell trajectories in R with tTraj. An illustrated guide to branches and pseudotime.">
+<title>Single-cell trajectories with tTraj</title>
+<link rel="icon" type="image/png" href="tTraj-logo.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="example.js"></script><script defer src="docs.js"></script>
+<script defer src="plot.js"></script><script defer src="navigation.js"></script></head>
+<body>
+<div hidden id="article-source">
+<div class="chapter" data-page="article" data-title="Single-cell trajectories with tTraj">
+<div class="topic" data-anchor="intro" data-title="Introduction">
+<p><strong>tTraj</strong> is an R package for exploring single-cell
+trajectories. In this guide, you’ll follow cells from a shared starting
+point into distinct branches and use pseudotime to order cells along one
+path.</p>
+<div class="plot-slot">
+
+</div>
+</div>
+<div class="topic" data-anchor="installation" data-title="Installation">
+<p>Open the tTraj source folder in RStudio. From the directory
+containing the package’s <code>DESCRIPTION</code> file, run the
+following commands.</p>
+<pre class="r"><code>install.packages("remotes")
+remotes::install_local(".")
+library(tTraj)</code></pre>
+<p>If you already have tTraj installed, run just
+<code>library(tTraj)</code>.</p>
+</div>
+<div class="topic" data-anchor="data" data-title="Load example data">
+<p>Save the <a href="tTraj-cells.csv">example CSV</a> in your working
+directory. It contains 8,800 simulated cells, two embedding coordinates,
+a branch label and a pseudotime value between 0 and 1.</p>
+<pre class="r"><code>cells &lt;- read.csv("tTraj-cells.csv")
+stopifnot(!anyDuplicated(cells$cell_id))
+head(cells)</code></pre>
+</div>
+<div class="topic" data-anchor="isolation" data-title="Isolate a trajectory">
+<p>For this example, branch labels are already known. Keep the shared
+root and Branch A, then sort the cells by pseudotime. The example uses
+base R so you can inspect the selection directly.</p>
+<pre class="r"><code>path &lt;- subset(cells, branch %in% c("Root", "Branch A"))
+path &lt;- path[order(path$pseudotime), ]
+range(path$pseudotime)</code></pre>
+<p>For the package’s trajectory isolation function, see the <a href="#reference">function reference</a>.</p>
+</div>
+<div class="topic" data-anchor="pseudotime" data-title="Visualize pseudotime">
+<p>Map each cell’s pseudotime to a color. Purple marks the beginning of
+the path and yellow marks its endpoint. Pseudotime describes relative
+order along a trajectory and has no units of elapsed time.</p>
+<pre class="r"><code>palette &lt;- hcl.colors(101, "Viridis")
+colors &lt;- palette[1 + round(100 * path$pseudotime)]
+plot(path$x, path$y, col = colors, pch = 16, cex = 0.5,
+     xlab = "Component 1", ylab = "Component 2")</code></pre>
+<p>Change <code>"Branch A"</code> to <code>"Branch B"</code> in the
+selection and run both blocks again to compare the two paths.</p>
+</div>
+<div class="topic" data-anchor="session" data-title="Session information">
+<p>Record your R version and loaded package versions alongside your
+results.</p>
+<pre class="r"><code>sessionInfo()</code></pre>
+</div>
+</div>
+<div class="chapter" data-page="start" data-title="Get started with tTraj">
+<div class="topic" data-anchor="start" data-title="Install the package">
+<p>Open a local copy of the tTraj R package in RStudio. Confirm that the
+working directory contains <code>DESCRIPTION</code> and the
+<code>R</code> folder before installing.</p>
+<pre class="r"><code>install.packages("remotes")
+remotes::install_local(".")
+library(tTraj)</code></pre>
+</div>
+<div class="topic" data-anchor="check" data-title="Check your installation">
+<p>Print the installed version and list the functions available in your
+build.</p>
+<pre class="r"><code>packageVersion("tTraj")
+getNamespaceExports("tTraj")</code></pre>
+</div>
+<div class="topic" data-anchor="example" data-title="Run the example">
+<p>Download the <a href="tTraj-example.R">R script</a> and <a href="tTraj-cells.csv">simulated cells</a> into the same directory. Set
+it as your R working directory and run the script to draw a single
+path.</p>
+<pre class="r"><code>source("tTraj-example.R")</code></pre>
+<p>Read <a href="#intro">Single-cell trajectories with tTraj</a> for the
+complete walkthrough.</p>
+</div>
+</div>
+<div class="chapter" data-page="reference" data-title="Function reference">
+<div class="topic" data-anchor="reference" data-title="trajIsolation()">
+<p>Use <code>trajIsolation()</code> for trajectory isolation. Check the
+signature in your installed version before preparing the inputs.</p>
+<pre class="r"><code>args(tTraj::trajIsolation)
+help("trajIsolation", package = "tTraj")</code></pre>
+</div>
+<div class="topic" data-anchor="identifiers" data-title="Cell identifiers">
+<p>For a table of selected cells, check the exact column name and
+confirm that each identifier occurs once. See <a href="#alignment">Matching cells by barcode</a> before joining a
+selection to an expression matrix.</p>
+</div>
+<div class="topic" data-anchor="exports" data-title="Package index">
+<p>Open the full local reference for the installed build of tTraj in the
+R help viewer.</p>
+<pre class="r"><code>help(package = "tTraj")</code></pre>
+</div>
+</div>
+<div class="chapter" data-page="alignment" data-title="Matching cells by barcode">
+<div class="topic" data-anchor="alignment" data-title="Read the cell table">
+<p>Cell order can change when you filter or sort a table. Match the
+identifiers explicitly before adding pseudotime to your expression
+data.</p>
+<pre class="r"><code>cells &lt;- read.csv("tTraj-cells.csv")
+stopifnot(!anyDuplicated(cells$cell_id))
+head(cells)</code></pre>
+</div>
+<div class="topic" data-anchor="match" data-title="Match identifiers">
+<p>Here the first 100 cell IDs are reversed to simulate a different
+column order. For your own data, replace <code>ids</code> with the cell
+names of your expression matrix.</p>
+<pre class="r"><code>ids &lt;- rev(head(cells$cell_id, 100))
+idx &lt;- match(ids, cells$cell_id)
+stopifnot(!anyNA(idx), !anyDuplicated(ids))</code></pre>
+</div>
+<div class="topic" data-anchor="verify" data-title="Verify the order">
+<p>Reorder the metadata and check that the IDs match exactly. If either
+check fails, inspect missing IDs or duplicate barcodes before
+proceeding.</p>
+<pre class="r"><code>metadata &lt;- cells[idx, ]
+stopifnot(identical(ids, metadata$cell_id))
+head(metadata)</code></pre>
+</div>
+</div>
+</div>
+<a class="skip" href="#main">Skip to article</a>
+<header><div class="bar">
+<a class="brand" href="#intro" aria-label="tTraj home">
+  <img src="tTraj-logo.png"
+       width="50"
+       height="50"
+       style="object-fit: contain;"
+       alt="">
+  tTraj
+</a>
+<span class="badge">dev</span>
+<nav id="nav"><a href="#start">Get started</a><a href="#reference">Reference</a>
+<div class="menu"><button id="articles" aria-expanded="false" aria-controls="choices">Articles <i data-icon="down"></i></button>
+<div id="choices" hidden><a href="#intro">Single-cell trajectories with tTraj</a><a href="#alignment">Matching cells by barcode</a></div></div></nav>
+<button id="find"><i data-icon="search"></i><span>Search docs</span><kbd>/</kbd></button>
+<button id="theme" class="icon" aria-label="Switch to dark mode"><i data-icon="moon"></i></button>
+<button id="toggle" class="icon" aria-label="Menu" aria-expanded="false"><i data-icon="menu"></i></button>
+</div></header>
+<div class="layout"><main id="main" tabindex="-1"></main>
+<aside><div class="rail"><h3>On this page</h3><div id="toc"></div><div id="resources"></div></div></aside></div>
+<footer><span>tTraj documentation</span><a download href="tTraj-website.zip">Download website source</a><a href="#main">Back to top</a></footer>
+<dialog id="searchbox"><form method="dialog"><i data-icon="search"></i><input type="search" aria-label="Search documentation" placeholder="Search documentation" autocomplete="off"><button>Esc</button></form><div id="hits"></div></dialog>
+<dialog id="large" aria-label="Expanded trajectory plot"></dialog>
+<div id="notice" role="status"></div>
+</body></html>
