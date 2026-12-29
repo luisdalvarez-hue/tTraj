@@ -12,7 +12,7 @@
 **tTraj** is an R package for isolating single-cell trajectories
 from tSpace projections and characterizing gene expression dynamics
 along pseudotime using Gaussian kernel smoothing.
-https://luisdalvarez.github.io/tTraj/
+[https://luisdalvarez.github.io/tTraj/](https://luisdalvarez-hue.github.io/tTraj/)
 
 <br clear="right"/>
 
