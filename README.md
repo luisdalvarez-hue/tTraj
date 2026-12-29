@@ -4,7 +4,7 @@
 
 [![R](https://img.shields.io/badge/R-276DC3?logo=r&logoColor=white)](https://www.r-project.org/)
 [![Issues](https://img.shields.io/github/issues/luisdalvarez-hue/tTraj)](https://github.com/luisdalvarez-hue/tTraj/issues)
-[![License](https://img.shields.io/github/license/luisdalvarez-hue/tTraj)](https://github.com/luisdalvarez-hue/tTraj/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/luisdalvarez/tTraj/total?color=blue)](https://github.com/luisdalvarez/tTraj/releases)
 [![Last Commit](https://img.shields.io/github/last-commit/luisdalvarez-hue/tTraj)](https://github.com/luisdalvarez-hue/tTraj/commits)
 [![Stars](https://img.shields.io/github/stars/luisdalvarez-hue/tTraj?style=flat)](https://github.com/luisdalvarez-hue/tTraj/stargazers)
 [![Documentation](https://img.shields.io/badge/docs-website-008F79)](https://luisdalvarez-hue.github.io/tTraj/)
