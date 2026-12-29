@@ -19,6 +19,8 @@ along pseudotime using Gaussian kernel smoothing.
 ## Overview
 
 ## Installation
+install.packages("devtools")
+devtools::install_github("luisdalvarez-hue/tTraj")
 
 ## Getting Started
 
@@ -27,7 +29,3 @@ along pseudotime using Gaussian kernel smoothing.
 ## Citation
 
 ## License
-
-install.packages("devtools")
-
-devtools::install_github("luisdalvarez-hue/tTraj")
